@@ -555,7 +555,7 @@ Constraining features and feature interactions to those in GAMLSS model also yie
 wore models (somewhere between the unconstrained XGBoost and GAMLSS)
 ```{r constrain_interactions}
 ## get all GAMLSS model covariates and interactions
-modelNgbSev4FULL4_Scaled <- readRDS("analyses/modelNgbSev4FULL4Scaled.rds")
+modelNgbSev4FULL4_Scaled <- readRDS("analyses/archived/modelNgbSev4FULL4Scaled.rds")
 vars <- sapply(coefAll(modelNgbSev4FULL4_Scaled), function(x) {
   names(x)[!grepl("Intercept|random", names(x))]
 }) |>
@@ -1010,7 +1010,7 @@ cols2scale <- c("Decid", "HEIGHT_LOWER", "CTI", "Lari", "buffer_960m",
                 "PctSlope", "SurfAspectRatio", "SurfReliefRatio")
 modelDataFULLScaled[, (cols2scale) := lapply(.SD, scale), .SDcols = cols2scale]
 
-modelNgbSev4FULL4_Scaled <- readRDS("analyses/modelNgbSev4FULL4Scaled.rds")
+modelNgbSev4FULL4_Scaled <- readRDS("analyses/archived/modelNgbSev4FULL4Scaled.rds")
 modelDataFULLScaled <- na.omit(modelDataFULLScaled)
 
 p0 <- mean(modelDataFULLScaled$SEV_PROP)
@@ -1038,7 +1038,7 @@ explainOut <- explain(
 
 ### Get GAMLSS validation metrics and average confidence matrix
 ```{r}
-allLines <- readLines("analyses/modelNgbSev4FULL4Scaled_crossValidOutputs.txt")
+allLines <- readLines("analyses/archived/modelNgbSev4FULL4Scaled_crossValidOutputs.txt")
 
 ## Get GAMLSS validation metrics
 startLine <- grep("[[:alpha:]]", allLines)[1]+1

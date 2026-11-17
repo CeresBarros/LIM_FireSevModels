@@ -23,7 +23,7 @@ Current vs. legacy Rmds in `analyses/`:
 | `Fires_CNFD.Rmd` / `Fires_CNFD.R` | active | CNFD fire-database prep |
 | `FiresDA_FMAs.R` | active | Fires × Forest Management Areas |
 | `FI2CASFRI_checkerrors.R` | active | CASFRI cross-check |
-| `DAfires_sevModels.Rmd`, `DAfires_sevModelsGAMLSS.Rmd`, `DAfires_sevModelsGAMLSS_ngbAvg` predecessors, `DAfires_expAnalyses_BAD.Rmd` | legacy | Kept on disk; not the current entry points |
+| `archived/DAfires_sevModels.Rmd`, `archived/DAfires_sevModelsGAMLSS.Rmd`, `archived/DAfires_expAnalyses_BAD.Rmd`, `archived/plot_4DaveFeb19.R`, `archived/plot_ESAexperiment.R` | archived (2026-11-17) | Superseded; paths repointed to `analyses/archived/…` |
 
 Typical run order from raw data:
 
@@ -50,8 +50,9 @@ Typical run order from raw data:
 
 ## Caching
 
-- The active Rmd sets `reproducible.cachePath = "analyses/cacheNEW"`.
-- The older `analyses/cache/` is flagged in the Rmd as corrupted after a `reproducible` version change — do not reuse it.
+- Current data cache: `analyses/cacheNEW` (active Rmds). **Pending rename to `analyses/cache`** — the user has jobs caching into `cacheNEW`; do not rename until they say so. After renaming, update `_ngbAvg.Rmd` l.83–84, `DAfires_collinearityCheck.Rmd` l.80–81, `DAfires_dataDictionary.Rmd` l.50, 70 (plan `2026-11-17-archive-plan.md`, rows 26b–27).
+- Old cache moved to `analyses/archived/cache` (2026-11-17; `reproducible::movedCache()` run by the user). Archived scripts point there. Flagged corrupted after a `reproducible` version change.
+- Active scripts still on `analyses/cache` (`DAfires_expAnalyses.Rmd`, `FiresDA_FMAs.R`, Boost Rmd) currently point at a non-existent folder; after the rename they will use the new cache and must be re-run.
 
 ## Data
 
@@ -236,6 +237,7 @@ Plan and task tracker: `.posit/assistant/plans/2026-10-29-1508-plan.md` (single 
 - **Done already**: data rebuilt with the new concentric-ring neighbourhood-averaged predictors and the land-cover bugfix (restored SK non-forest pixels verified).
 - **Terminology**: *Old-ngb* = `ngbPropBurns_*`/buffer variables; *Ring-ngb* = concentric-ring averaged predictors. They are mutually exclusive (redundant) and never combined. *Calibration fires* = all non-holdout fires; *holdout fires* = 1–2 fires used once for the final evaluation; *outer/inner folds* = nested-CV terms; all folds are grouped by `FIRE_NAME`.
 - **Design (decision 4)**: GAMLSS uses select-once: a new base model (no neighbourhood terms) re-selected on the calibration fires without subsampling, then one `stepGAICAll.A()` per set from it, all with `k = log(n)` on one shared `na.omit()` row set, followed by a residual spatial-autocorrelation check and grouped CV of the fixed formulas. If GAIC and CV disagree, fall back to nested CV. XGBoost uses nested grouped CV.
+- **Shared settings and data**: `modelConfig.R` (`modelCfg`) and `buildModelData.R` (see "Model config and data assembly" below); legacy outputs archived 2026-11-17 (see "Legacy inventory").
 - **Code issues found**: GAMLSS CV currently stratifies *by* fire (fires are split across train/test); XGBoost uses random pixel folds, trains on all rows (`list(seq(NROW(dat)), tr)`), and tunes and SHAP-prunes on all rows; the GAMLSS neighbourhood scope regex `_[[:digit:]]{2,4}m$` (Rmd ~359-374) matches **both** sets.
 - **Caveats C1–C9** (in the plan; carry into the manuscript methods/discussion). C9 (pending): Old-ngb `ngbPropBurns_*` is derived from the response's burned/unburned status, so it is only valid if that status is known at prediction time. C1–C8: mixed sets in previous runs; `log(n)` assumes residual independence; the fire random effect doesn't handle within-fire autocorrelation, and unseen fires get population-level predictions; select-once optimism; stepwise path dependence; different validation designs for GAMLSS vs XGBoost; few fires; the final model isn't cross-validated itself.
 - **Working mode (updated 2026-10-30)**: the **user writes the implementation code** and owns the methodological decisions and the `browser()`-marked logic. Do not write implementation code into the repo unless the user explicitly asks for that piece. The assistant is responsible for:
@@ -245,60 +247,65 @@ Plan and task tracker: `.posit/assistant/plans/2026-10-29-1508-plan.md` (single 
   - Also on request: review diffs, explain existing code, sketch approaches or pseudocode, and write test/check snippets.
 - **Pinned figure for the manuscript**: validation-design schematic (methods figure) at `analyses/Figs/validationDesign.png`, drawn with ggplot2 on 2026-10-30. `analyses/Figs/validationDesign.mmd` holds the Mermaid text version but is **not** the PNG's source. The PNG is gitignored (`*.png`); regenerate it by running `analyses/plot_validationDesign.R` from the repo root (tracked; ggplot2 + ragg).
 
-## Legacy inventory (snapshot 2026-10-30)
+## Legacy inventory (snapshot 2026-10-30; archive moves 2026-11-17)
+
+Archived items now live in `analyses/archived/` (figures in `analyses/archived/Figs/`), mirroring `analyses/`; plan: `.posit/assistant/plans/2026-11-17-archive-plan.md`. Paths below are relative to `analyses/` unless noted.
 
 Tracks legacy code and outputs so nothing is deleted, overwritten or silently reused during the current model fitting and validation. **Do not delete or move anything listed here without the user's approval.** Status key: *legacy* = superseded, kept for reference; *in use* = still read by an active script; *abandoned* = GPBoost; *superseded-pending* = will be replaced by outputs of the current model fitting. Sizes are approximate. When new outputs replace an item, update its row.
 
 ### Code
 | Path | Status | Notes |
 |---|---|---|
-| `analyses/DAfires_sevModels.Rmd` | legacy | Original GAMLSS workflow; produced most figures currently cited in the manuscript (see Figures below) |
-| `analyses/DAfires_sevModelsGAMLSS.Rmd` | legacy | Predecessor of `_ngbAvg`; same data `cacheId` `185c…` |
-| `analyses/DAfires_expAnalyses_BAD.Rmd` | legacy | Superseded EDA |
-| `analyses/DAfires_expAnalysesGood.html` | legacy (tracked) | Rendered EDA output |
+| `archived/DAfires_sevModels.Rmd` | archived | Original GAMLSS workflow; produced most figures currently cited in the manuscript (see Figures below) |
+| `archived/DAfires_sevModelsGAMLSS.Rmd` | archived | Predecessor of `_ngbAvg`; same data `cacheId` `185c…` |
+| `archived/DAfires_expAnalyses_BAD.Rmd` | archived | Superseded EDA |
+| `analyses/DAfires_expAnalysesGood.html` | legacy (tracked), kept in place | Rendered EDA output; to be re-run on the cleaned data |
 | `analyses/DAfires_sevModelsBoost.Rmd`, GPBoost sections | abandoned | Leave untouched |
 | `R/R_tools/Useful_functions.R` `runGPBOOST`, `gpboostConfMat` | abandoned | Leave untouched |
-| `analyses/plot_4DaveFeb19.R` | legacy | Reads Windows paths from the `LandscapesInMotion` SpaDES outputs (`E:/GitHub/...`); not runnable here |
-| `analyses/plot_ESAexperiment.R` | legacy | ESA-poster figures from SpaDES outputs; writes `analyses/ESA_mapsFig.png` |
+| `archived/plot_4DaveFeb19.R` | archived | Reads Windows paths from the `LandscapesInMotion` SpaDES outputs (`E:/GitHub/...`); not runnable here |
+| `archived/plot_ESAexperiment.R` | archived | ESA-poster figures from SpaDES outputs; writes `analyses/archived/ESA_mapsFig.png` |
 | `0_dataPrep_projections.R` | legacy (R 3.4 API) | See Gotchas |
 | `simLinks.sh` | unused | See Gotchas |
 
-### Model objects and text outputs (`analyses/`, all gitignored)
+### Model objects and text outputs (all in `analyses/archived/`, gitignored)
 | File(s) | Date | Size | Status | Read by |
 |---|---|---|---|---|
 | `model8_4.rds` | 2022-12 | 0.6 GB | legacy | `DAfires_sevModels.Rmd:1374`, `DAfires_sevModelsGAMLSS.Rmd:1235` |
-| `model8_4FULL.rds` | 2026-03 | 1.5 GB | **in use**, superseded-pending (W2) | `_ngbAvg.Rmd:354`: read for its formulas (base for neighbourhood scopes, l.356–374), and the fitted object is also the start model passed to `stepGAICAll.A()` (l.377). Fitted on pre-fix data. This read is in the part of the Rmd not yet redone (after the `## here!!` marker, l.321); the user plans to replace it with the base model from the re-run `nonspatialpreds` selection |
+| `model8_4FULL.rds` | 2026-03 | 1.5 GB | **in use**, superseded-pending (W2) | `_ngbAvg.Rmd:257` (now `analyses/archived/model8_4FULL.rds`): read for its formulas (base for neighbourhood scopes, l.356–374), and the fitted object is also the start model passed to `stepGAICAll.A()` (l.377). Fitted on pre-fix data. This read is in the part of the Rmd not yet redone (after the `## here!!` marker, l.321); the user plans to replace it with the base model from the re-run `nonspatialpreds` selection |
 | `modelNgbSev4FULL3.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_crossValidOutputs.txt` | 2020–2026 | 1.0 GB | legacy | — |
 | `modelNgbSev4FULL4.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_crossValidOutputs.txt` | 2021–2022 | 1.7 GB | legacy | legacy Rmds |
-| `modelNgbSev4FULL4Scaled.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_CONFMATRX.txt`, `_obsVSpred.tif`, `_crossValidOutputs.txt` | 2023–2026 | 1.6 GB | **in use**, superseded-pending | `DAfires_sevModelsBoost.Rmd:557, 1012, 1040` (GAMLSS-vs-XGBoost comparison); legacy Rmds |
+| `modelNgbSev4FULL4Scaled.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_CONFMATRX.txt`, `_obsVSpred.tif`, `_crossValidOutputs.txt` | 2023–2026 | 1.6 GB | **in use**, superseded-pending | `DAfires_sevModelsBoost.Rmd:558, 1013, 1041` (GAMLSS-vs-XGBoost comparison; repointed to `analyses/archived/` by the user, 2026-11-17); archived Rmds |
 | `modelsGAMLSS_0-3Days_20m_goodSample_Nov1.RData` | 2020-01 | 37 GB | legacy | only commented-out `load()` lines |
 | `modelsGAMLSS_allWeatherDays_20m_badSample_Oct10.RData` | 2019-12 | 14 GB | legacy | — |
-| `modelNgbAvg4FULL4*.rds/.txt/.tif` | — | — | **not on disk**: written/read by `_ngbAvg.Rmd` (l.447–800, 2997) but never produced | — |
-| `analyses/GPBoost/` (`modelGPB_de7d….rds`, `gp_model_de7d….json`) | 2025 | 36 MB | abandoned | — |
+| `analyses/modelNgbAvg4FULL4*.rds/.txt/.tif` | — | — | **not on disk**: written/read by `_ngbAvg.Rmd` (l.447–800, 2997) but never produced | — |
+| `GPBoost/` (`modelGPB_de7d….rds`, `gp_model_de7d….json`) | 2025 | 36 MB | abandoned | — |
 
 ### Caches
 | Path | Size | Status | Notes |
 |---|---|---|---|
-| `analyses/cache/` | 36 GB | **in use**, flagged corrupted | Still read: `ngbNoBurns` via `loadFromCache(…, "c7536dcb493ad453")` (`_ngbAvg.Rmd:147`); Boost Rmd data `0a70f8b25dc39895` (W1). Do not delete. |
-| `analyses/cacheNEW/` | 3.8 GB | **in use** (current) | Data `cc55d7d2a817284e` (rebuilt 2026-11-13 under R 4.6 with the same ID; includes `rangeTemp`). Ring-average `cacheId`: as currently set in `_ngbAvg.Rmd` (was `e66855d04c369d12`) |
-| `analyses/DAfires_expAnalyses_cache/`, `_files/` | 32 MB | legacy | knitr chunk cache / figure output from 2023 |
+| `analyses/archived/cache/` | 36 GB | archived, flagged corrupted | Moved 2026-11-17, `movedCache()` run. Used by archived Rmds. Do not delete. |
+| `analyses/cacheNEW/` | 3.8 GB | **in use** (current; pending rename to `analyses/cache`) | Data `cc55d7d2a817284e` (rebuilt 2026-11-13 under R 4.6 with the same ID; includes `rangeTemp`). Ring-average `cacheId`: as currently set in `_ngbAvg.Rmd` (was `e66855d04c369d12`) |
+| `analyses/archived/DAfires_expAnalyses_cache/`, `_files/` | 32 MB | archived | knitr chunk cache / figure output from 2023 |
 | pinned `cacheId = "85b6d427b43ff53d"` (CV results) | — | legacy | Commented-out `loadFromCache` in `_ngbAvg.Rmd:590, 691` and legacy Rmds |
 
 ### Data-prep intermediates (`analyses/`)
 | Path | Size | Status | Notes |
 |---|---|---|---|
 | `fireDataJoins/` | 49 GB | in use (data prep) | Per-fire joined tables (`joinSevVegTopoWeatherData.R`, `DAfires_dataPrep.R`) |
-| `fireDataSummary/`, `FireEvents/` | 30 MB | legacy | 2018–2019 |
-| `firesInFMAs/`, `CASFRI/` | empty | legacy | |
+| `archived/fireDataSummary/` | 1.4 MB | archived | 2018–2019; only read by `archived/DAfires_expAnalyses_BAD.Rmd` |
+| `FireEvents/` | 28 MB | kept in place | 2019 shapefiles; `DAfires_dataPrep.R` l.70 names it as `outputDIR` with `SAVE = FALSE` |
+| `firesInFMAs/` | empty | kept in place | `FiresDA_FMAs.R` writes here |
 
-### Figures (`analyses/Figs/`, gitignored)
+### Figures (gitignored)
 | Files | Status | Notes |
 |---|---|---|
-| `crossValidPlot_DAfires_sevModels.png`, `firesEcozonesNatRAB.png`, `meanSevPEFPlots_…`, `p0PEFPlots_…`, `p1PEFPlots_…`, `severityMaps_highAgreement.png`, `varSevPEFPlots_DAfires_sevModels2.png`, `varSevPEFPlotsNotForest_DAfires_sevModels1.png` | **cited in manuscript**, superseded-pending | Produced by the legacy GAMLSS Rmds from `modelNgbSev4FULL4*`; must be regenerated from the new models. The filenames are reused by `_ngbAvg.Rmd`, so a re-run **overwrites** them. |
-| other `*_DAfires_sevModels*.png`, `PCAforest*.png`, `firesEcozones.png`, `severityMaps_lowAgreement.png`, `tuning_learningRate.png` | legacy | 2021–2025 |
-| `XGBoost/` (~150 files: SHAP partial-dependence, tuning, residuals, severity maps) | legacy, superseded-pending | Oct–Nov 2025 runs with random pixel folds |
-| `GPBoost/` (~55 files) | abandoned | |
-| `validationDesign.png` / `.mmd` | current | Pinned methods figure |
+| `archived/Figs/`: `crossValidPlot_DAfires_sevModels.png`, `meanSevPEFPlots_…`, `p0PEFPlots_…`, `p1PEFPlots_…`, `severityMaps_highAgreement.png`, `varSevPEFPlots_DAfires_sevModels2.png`, `varSevPEFPlotsNotForest_DAfires_sevModels1.png` | **cited in manuscript** (paths now `../analyses/archived/Figs/`), superseded-pending | Produced by the legacy GAMLSS Rmds; to be regenerated from the new models, then repoint `manuscript.qmd` |
+| `Figs/firesEcozonesNatRAB.png` | **cited in manuscript** (Fig. 1), kept in place | Data map, model-independent |
+| `archived/Figs/`: other `*_DAfires_sevModels*.png`, `PCAforest*.png`, `tuning_learningRate.png` | archived | 2021–2025 |
+| `Figs/firesEcozones.png`, `Figs/severityMaps_lowAgreement.png` | kept in place | |
+| `archived/Figs/XGBoost/` (237 files: SHAP partial-dependence, tuning, residuals, severity maps) | legacy, superseded-pending | Oct–Nov 2025 runs with random pixel folds |
+| `archived/Figs/GPBoost/` (54 files) | abandoned | |
+| `Figs/validationDesign.png` / `.mmd` | current | Pinned methods figure |
 
 ### Repo root
 | Path | Size | Status | Notes |
@@ -312,7 +319,7 @@ Tracks legacy code and outputs so nothing is deleted, overwritten or silently re
 | `analyses/outputs/nonCollinearVars.rds` | current | From `DAfires_collinearityCheck.Rmd`; topographic/vegetation/climate/categorical lists + `meta`. The `climate` element is FWI-only until decision 11 |
 | `analyses/DAfires_collinearityCheck.html`, `_files/`, `_cache/` | current | Knitted output; `_files`/`_cache` gitignored, the `.html` is not |
 
-**Overwrite risk:** `_ngbAvg.Rmd` writes manuscript-cited figure names into `analyses/Figs/` and model files into `analyses/`. Until outputs are redirected (outputs/config sub-plan), running its chunks overwrites legacy files listed above.
+**Overwrite risk (reduced 2026-11-17):** legacy figures and models are now in `archived/`, so `_ngbAvg.Rmd` re-runs no longer overwrite them; its remaining output paths should still be redirected to `outputs/gamlss/` as the chunks are rewritten.
 
 ## Model config and data assembly (2026-11-16)
 
@@ -320,7 +327,7 @@ Tracks legacy code and outputs so nothing is deleted, overwritten or silently re
 
 - `analyses/R_tools/modelConfig.R` defines `modelCfg` (seed, holdoutFires, nFolds, bufferDists, predSets, weatherVars); `TODO`s mark undecided values.
 - `analyses/R_tools/buildModelData.R` holds the GAMLSS Rmd's former `dataprep`/`addNgbNoBurns`/`addNgbAvgProperties` code verbatim (bufferDists from config) plus `holdout`/`foldID` columns. The GAMLSS Rmd is the reference for cacheIds and names; the Boost Rmd is untouched until re-activated.
-- Outputs: `analyses/outputs/{gamlss,xgboost,holdout}/` (gitignored); per-framework fit cache in `outputs/<model>/cache`; data cache stays `analyses/cacheNEW`.
+- Outputs: `analyses/outputs/{gamlss,xgboost,holdout}/` (gitignored); per-framework fit cache in `outputs/<model>/cache`; data cache stays `analyses/cacheNEW` (to be renamed `analyses/cache`).
 
 ## Open items
 

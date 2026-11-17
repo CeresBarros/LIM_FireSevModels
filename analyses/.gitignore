@@ -20,6 +20,10 @@ outputs
 *.tif
 *.rds
 GPBoost/*
+archived/cache
+archived/GPBoost/*
+archived/Figs/GPBoost/*
+archived/Figs/XGBoost/*
 
 
 !.gitignore

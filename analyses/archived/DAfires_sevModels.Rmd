@@ -52,7 +52,7 @@ library(ToolsCB)
 
 options("reproducible.useNewDigestAlgorithm" = TRUE,
         "reproducible.useMemoise" = FALSE,
-        "reproducible.cachePath" = "analyses/cache",
+        "reproducible.cachePath" = "analyses/archived/cache",
         "future.globals.maxSize" = +Inf)
 
 source("R/R_tools/Useful_functions.R") ## may replace some functions in ToolsCB, this is ok
@@ -67,7 +67,7 @@ source("analyses/R_tools/DAfires_dataPrep.R")
 
 doCache = TRUE
 
-figDir <- "analyses/Figs"
+figDir <- "analyses/archived/Figs"
 if (!dir.exists(figDir))
   dir.create(figDir)
 
@@ -126,7 +126,7 @@ Require::Require(
 
 Require::Require("xgboost (>= 3.0.5.1)", upgrade = FALSE, install = FALSE)
 
-options("reproducible.cachePath" = "analyses/cache",
+options("reproducible.cachePath" = "analyses/archived/cache",
         "future.globals.maxSize" = +Inf)
 
 source("R/R_tools/prepCorrTable.R")
@@ -139,7 +139,7 @@ source("analyses/R_tools/DAfires_dataPrep.R")
 
 doCache = TRUE
 
-figDir <- "analyses/Figs"
+figDir <- "analyses/archived/Figs"
 dir.create(figDir, showWarnings = FALSE)
 ```
 
@@ -293,7 +293,7 @@ summaryABSK_AllData <- ngbNoBurns[summaryABSK_AllData, on = .(pixID, FIRE_NAME)]
 firesABSK <- Cache(cleanAndBindFireData,
                    files = c("albertafires1_postfire", "albertafires2_postfire", "saskatchewanfires_postfire"),
                    fireDataPath = "data/fires_Dave/fireSev",
-                   cacheRepo = "analyses/cache",
+                   cacheRepo = "analyses/archived/cache",
                    userTags = "allFireData")
 firesABSK <- vect(firesABSK)
 
@@ -303,7 +303,7 @@ NRAlberta <- prepInputs(targetFile = "AB_Natural_Sub_Regions.shp",
                         url = "https://drive.google.com/file/d/1hW6zy0CpUBdk-K2IAjzW4INjVl1J4aLJ",
                         fun = "sf::st_read",
                         destinationPath = "data/maps",
-                        cacheRepo = "analyses/cache",
+                        cacheRepo = "analyses/archived/cache",
                         userTags = "NRAlberta")
 
 NRAlberta <- Cache(prepInputs,
@@ -327,7 +327,7 @@ EcozonesCan <- prepInputs(targetFile = "ecozones.shp",
                           archive = "ecozone_shp.zip",
                           fun = "sf::st_read",
                           destinationPath = "data/maps",
-                          cacheRepo = "analyses/cache",
+                          cacheRepo = "analyses/archived/cache",
                           userTags = "EcozonesCan")
 EcozonesCan <- vect(EcozonesCan)
 EcozonesCan[EcozonesCan$ZONE_NAME == "Boreal PLain"]$ZONE_NAME <- "Boreal Plain"
@@ -1240,7 +1240,7 @@ model8.4FULL <- gamlss(SEV_PROP ~ Decid*HEIGHT_LOWER + CTI + Lari +
                        family = BEINF, control = gamlss.control(c.crit = 0.1),
                        data = na.omit(summaryABSK_AllData[, cols, with = FALSE]))
 ## save chosen model
-saveRDS(model8.4, "analyses/model8_4.rds")
+saveRDS(model8.4, "analyses/archived/model8_4.rds")
 
 GAIC(model8,
      model8.4,  ## almost the same.
@@ -1371,7 +1371,7 @@ confMatrix <- caret::confusionMatrix(data = predictionsDT$predSEV_CLASS, referen
 ### Proportion of burnt neighbours
 Start from last best model, and find the best buffer sizes to add to each parameter.
 ```{r burnNgbPropModels, cache = FALSE, eval=FALSE}
-model8.4 <- readRDS("analyses/model8_4.rds")
+model8.4 <- readRDS("analyses/archived/model8_4.rds")
 
 upperFormula <- as.formula(paste(
   paste(as.character(model8.4$mu.formula)[c(1,3)], collapse = " "),
@@ -1532,15 +1532,15 @@ modelNgbSev4FULL4 <- gamlss(formula = SEV_PROP ~ Decid * HEIGHT_LOWER +
                             data = na.omit(summaryABSK_AllData[, cols, with = FALSE]), 
                             control = gamlss.control(c.crit = 0.1))
 
-sink("analyses/modelNgbSev4FULL4_SUMMARY.txt")
+sink("analyses/archived/modelNgbSev4FULL4_SUMMARY.txt")
 summary(modelNgbSev4FULL4)
 sink()
 
-tiff("analyses/modelNgbSev4FULL4_RESIDS.tif")
+tiff("analyses/archived/modelNgbSev4FULL4_RESIDS.tif")
 plot(modelNgbSev4FULL4)
 graphics.off()
 
-saveRDS(modelNgbSev4FULL4, "analyses/modelNgbSev4FULL4.rds")
+saveRDS(modelNgbSev4FULL4, "analyses/archived/modelNgbSev4FULL4.rds")
 
 GAIC(modelNgbSev4FULL,
      modelNgbSev4FULL2,
@@ -1582,15 +1582,15 @@ GAIC(modelNgbSev4FULL4,
      modelNgbSev4FULL4_Scaled,
      k = log(nrow(na.omit(modelDataFULLScaled))))
 
-sink("analyses/modelNgbSev4FULL4Scaled_SUMMARY.txt")
+sink("analyses/archived/modelNgbSev4FULL4Scaled_SUMMARY.txt")
 summary(modelNgbSev4FULL4_Scaled)
 sink()
 
-tiff("analyses/modelNgbSev4FULL4Scaled_RESIDS.tif")
+tiff("analyses/archived/modelNgbSev4FULL4Scaled_RESIDS.tif")
 plot(modelNgbSev4FULL4_Scaled)
 graphics.off()
 
-saveRDS(modelNgbSev4FULL4_Scaled, "analyses/modelNgbSev4FULL4Scaled.rds")
+saveRDS(modelNgbSev4FULL4_Scaled, "analyses/archived/modelNgbSev4FULL4Scaled.rds")
 
 ```
 
@@ -1607,7 +1607,7 @@ cols2scale <- c("Decid", "HEIGHT_LOWER", "CTI", "Lari", "buffer_960m",
                 "SurfReliefRatio")
 modelDataFULLScaled[, (cols2scale) := lapply(.SD, scale), .SDcols = cols2scale]
 
-modelNgbSev4FULL4_Scaled <- readRDS("analyses/modelNgbSev4FULL4Scaled.rds")
+modelNgbSev4FULL4_Scaled <- readRDS("analyses/archived/modelNgbSev4FULL4Scaled.rds")
 
 predictionsDT <- na.omit(modelDataFULLScaled)[, .(SEV_PROP, SEV_CLASS)]
 predData <- predictAll(modelNgbSev4FULL4_Scaled, type = "response")
@@ -1630,11 +1630,11 @@ predictionsDT[, `:=`(SEV_CLASS = factor(SEV_CLASS, levels = classes),
 
 confMatrix <- caret::confusionMatrix(data = predictionsDT$predSEV_CLASS, reference = predictionsDT$SEV_CLASS)
 
-sink("analyses/modelNgbSev4FULL4Scaled_CONFMATRX.txt")
+sink("analyses/archived/modelNgbSev4FULL4Scaled_CONFMATRX.txt")
 confMatrix
 sink()
 
-tiff("analyses/modelNgbSev4FULL4Scaled_obsVSpred.tif", width = 7, height = 5, units = "in", res = 300)
+tiff("analyses/archived/modelNgbSev4FULL4Scaled_obsVSpred.tif", width = 7, height = 5, units = "in", res = 300)
 ggplot(predictionsDT, aes(x = SEV_PROP, y = predSEV_PROP)) +
   geom_abline(intercept = 0, slope = 1, linetype = "dashed", colour = "gray30") +
   geom_smooth(method = "lm") +
@@ -1657,7 +1657,7 @@ Using k-fold cross validation on `modelNgbSev4FULL4` (which was fitted on the fu
 cols <- c("SEV_PROP", "Decid", "HEIGHT_LOWER", "CTI", "Lari", "SMR_wet",
           "buffer_960m", "FIRE_NAME", "UNDERSTOREY", "buffer_1920m", "buffer_30m",
           "FlamConif", "PctSlope", "SurfAspectRatio", "SurfReliefRatio", "isForest")
-modelNgbSev4FULL4 <- readRDS("analyses/modelNgbSev4FULL4.rds")
+modelNgbSev4FULL4 <- readRDS("analyses/archived/modelNgbSev4FULL4.rds")
 
 crossValidResults3 <- Cache(crossValidFunction,
                             fullDT = summaryABSK_AllData,
@@ -1716,7 +1716,7 @@ allCoefs <- rbindlist(sapply(crossValidResults3, FUN = function(x) {
 simplify = FALSE), idcol = "sampID")
 
 ## save
-sink("analyses/modelNgbSev4FULL4_crossValidOutputs.txt")
+sink("analyses/archived/modelNgbSev4FULL4_crossValidOutputs.txt")
 print("Validation metrics")
 allValidMetrics3
 print("******************")
@@ -1754,7 +1754,7 @@ cols2scale <- c("Decid", "HEIGHT_LOWER", "CTI", "Lari", "buffer_960m",
                 "PctSlope", "SurfAspectRatio", "SurfReliefRatio")
 modelDataFULLScaled[, (cols2scale) := lapply(.SD, scale), .SDcols = cols2scale]
 
-modelNgbSev4FULL4_Scaled <- readRDS("analyses/modelNgbSev4FULL4Scaled.rds")
+modelNgbSev4FULL4_Scaled <- readRDS("analyses/archived/modelNgbSev4FULL4Scaled.rds")
 
 crossValidResults4 <- Cache(crossValidFunction,
                             fullDT = na.omit(modelDataFULLScaled),
@@ -1808,7 +1808,7 @@ allCoefs <- rbindlist(sapply(crossValidResults4, FUN = function(x) {
 simplify = FALSE), idcol = "sampID")
 
 ## save
-sink("analyses/modelNgbSev4FULL4Scaled_crossValidOutputs.txt")
+sink("analyses/archived/modelNgbSev4FULL4Scaled_crossValidOutputs.txt")
 print("Validation metrics")
 allValidMetrics4
 print("******************")
@@ -1886,7 +1886,7 @@ See above for variance (Var(Y)) of the zero- and one-inflated Beta regression.
 ### General effects - model with scaled variables.
 Only significant covariates are plotted
 ```{r modelResults, include = FALSE, eval=FALSE}
-modelNgbSev4FULL4_Scaled <- readRDS("analyses/modelNgbSev4FULL4Scaled.rds")
+modelNgbSev4FULL4_Scaled <- readRDS("analyses/archived/modelNgbSev4FULL4Scaled.rds")
 ## plot the probabilities at 0 and 1
 cols <- c("SEV_PROP", "Decid", "HEIGHT_LOWER", "CTI", "Lari", "SMR_wet",
           "buffer_960m", "FIRE_NAME", "UNDERSTOREY", "buffer_1920m", "buffer_30m",
@@ -4083,7 +4083,7 @@ cols2scale <- c("Decid", "HEIGHT_LOWER", "CTI", "Lari", "buffer_960m",
                 "SurfReliefRatio")
 modelDataFULLScaled[, (cols2scale) := lapply(.SD, scale), .SDcols = cols2scale]
 
-modelNgbSev4FULL4_Scaled <- readRDS("analyses/modelNgbSev4FULL4Scaled.rds")
+modelNgbSev4FULL4_Scaled <- readRDS("analyses/archived/modelNgbSev4FULL4Scaled.rds")
 
 predictionsDT <- na.omit(modelDataFULLScaled)[, .(SEV_PROP, SEV_CLASS, pixID, FIRE_NAME, Lat, Long)]
 predData <- predictAll(modelNgbSev4FULL4_Scaled, type = "response")
@@ -4194,7 +4194,7 @@ dev.off()
 # drive_auth(use_oob = TRUE)
 # drive_upload("~/Downloads/LIM.RData", path = as_id("1jSrwbU83NVBosWFTxnv2JB2FVkiR5OLD"))
 
-# load("analyses/modelsGAMLSS_0-3Days_goodSample_Nov1.RData")
+# load("analyses/archived/modelsGAMLSS_0-3Days_goodSample_Nov1.RData")
 ```
 
 

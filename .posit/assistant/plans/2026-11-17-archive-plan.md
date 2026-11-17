@@ -1,6 +1,6 @@
 # Plan: archive legacy outputs, figures, scripts and cache
 
-Status: **proposal, awaiting final approval** (2026-11-17). Rows numbered for review.
+Status: **moves done 2026-11-17** except row 26b (rename of `cacheNEW`, on hold while the user's jobs cache to it) and row 27 (depends on 26b). `movedCache()` on `archived/cache` run by the user. `git mv` staging was reverted; the moves are unstaged, awaiting the user's commit approval. Rows numbered for review.
 
 Layout: `analyses/archived/` mirrors `analyses/` (outputs and scripts in `archived/`, figures in `archived/Figs/`, old cache in `archived/cache/`).
 
@@ -13,7 +13,7 @@ Cache rule (user, 2026-11-17): active scripts use the new `analyses/cache` (ex-`
 | 2 | `model8_4FULL.rds` | move | `_ngbAvg.Rmd` l.257 → `analyses/archived/model8_4FULL.rds` (until W2 replaces it) |
 | 3 | `modelNgbSev4FULL3.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_crossValidOutputs.txt` | move | Archived Rmds (row 21) |
 | 4 | `modelNgbSev4FULL4.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_crossValidOutputs.txt` | move | Archived Rmds (row 21) |
-| 5 | `modelNgbSev4FULL4Scaled.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_CONFMATRX.txt`, `_obsVSpred.tif`, `_crossValidOutputs.txt` | move | Archived Rmds (row 21). Boost Rmd l.558–559, 1013, 1022, 1026, 1041: deferred to re-activation (paths break meanwhile) |
+| 5 | `modelNgbSev4FULL4Scaled.rds` + `_RESIDS.tif`, `_SUMMARY.txt`, `_CONFMATRX.txt`, `_obsVSpred.tif`, `_crossValidOutputs.txt` | move | Archived Rmds (row 21). Boost Rmd l.558, 1013, 1041: repointed to `analyses/archived/` by the user (2026-11-17) |
 | 6 | `modelsGAMLSS_0-3Days_20m_goodSample_Nov1.RData` (37 GB) | move | None (commented-out lines only) |
 | 7 | `modelsGAMLSS_allWeatherDays_20m_badSample_Oct10.RData` (14 GB) | move | None |
 | 8 | `GPBoost/` | move → `archived/GPBoost/` | None |

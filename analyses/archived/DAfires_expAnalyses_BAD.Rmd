@@ -27,7 +27,7 @@ library(gamlss)
 
 options("reproducible.useNewDigestAlgorithm" = TRUE,
         "reproducible.useMemoise" = FALSE,
-        "reproducible.cachePath" = "analyses/cache")
+        "reproducible.cachePath" = "analyses/archived/cache")
 
 source("R/R_tools/prepCorrTable.R")
 source("R/R_tools/Useful_functions.R")
@@ -51,7 +51,7 @@ ABSK_AllData <- reproducible::Cache(ABSKfires_DataPrep,
                                     topoDataPath = "data/fires_Dave/DEM/Grid30Intersect",
                                     weatherDataPath = "data/fires_Dave/fireWeather",
                                     doCache = doCache, bindAllFires = FALSE, 
-                                    cacheRepo = "analyses/cache",
+                                    cacheRepo = "analyses/archived/cache",
                                     userTags = "ABSKfires_DataPrep")
 
 ## exclude event perimeter patch type
@@ -82,7 +82,7 @@ summaryABSK_AllData <- Cache(summarizeABSK_AllData,
                              DT = ABSK_AllData,
                              dim = dim(ABSK_AllData),
                              days = 1:3,
-                             saveDir = "analyses/fireDataSummary/",
+                             saveDir = "analyses/archived/fireDataSummary/",
                              overwrite = FALSE, omitArgs = c("DT"))
 
 ## collapse species into more generic categories

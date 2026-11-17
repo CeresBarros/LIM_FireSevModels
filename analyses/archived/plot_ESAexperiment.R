@@ -125,13 +125,13 @@ plot4 <- gplot(finalBiomass[[2]]) +
 leg <- ggpubr::get_legend(plot4)
 
 grid.arrange(plot1, plot2, plot3, plot4)
-png(filename = "analyses/ESA_mapsFig.png",
+png(filename = "analyses/archived/ESA_mapsFig.png",
        width = 5.9, height = 8, res = 300, units = "in")
 dev.off()
 
 
 dev()
-png(filename = "analyses/ESA_mapsFig.png",
+png(filename = "analyses/archived/ESA_mapsFig.png",
     width = 5.9, height = 8, res = 300, units = "in")
 plot(stack(startBiomass[[1]], startBiomass[[2]], 
            finalBiomass[[1]], finalBiomass[[2]]))

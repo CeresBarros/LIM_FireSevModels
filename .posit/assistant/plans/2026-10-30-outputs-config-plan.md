@@ -77,7 +77,7 @@ Other files:
 
 ## 5. Caches
 
-1. Data stays in `analyses/cacheNEW` with its pinned IDs. Don't move cache folders.
+1. Data stays in `analyses/cacheNEW` (pending rename to `analyses/cache`, see `2026-11-17-archive-plan.md`) with its pinned IDs. Use `reproducible::movedCache()` after any cache-folder move.
 2. Fits go to `fitCachePath` (`outputs/gamlss/cache`), passed as `cachePath =` to the fitting `Cache()` calls only. This cache can be wiped without losing the data build.
 3. Changed arguments (seed, holdout, column sets) trigger recomputes by design. Old cache entries become orphans, not errors.
 4. Pinned `cacheId`s skip the input check. Keep them only on the data objects, where the inputs don't change.
@@ -87,12 +87,12 @@ Other files:
 
 - Source the config and `buildModelData.R` in place of its `dataprep`/`addNgbNoBurns` chunks (l.95–144). This drops its own `ngbNoBurns` ID `9a366f60217632b1`.
 - Rename `buffer_*` → `ngbPropBurns_*` (l.524–532, 1003–1009). Use `modelCfg$predSets` instead of the `"buffer"` regex (l.320–340).
-- Switch `reproducible.cachePath` from `analyses/cache` (corrupted) to `cacheNEW`. Add `outDir`/`runFigDir`/`fitCachePath`, and split `figDir`/`figDir2`.
+- Switch `reproducible.cachePath` from the old `analyses/cache` (now `analyses/archived/cache`) to the current data cache. Add `outDir`/`runFigDir`/`fitCachePath`, and split `figDir`/`figDir2`.
 - `runXGBOOST` (`Useful_functions.R`):
   - Seed argument instead of `set.seed(12345)` (l.451).
   - **Remove the pinned tuning `cacheId`s** (`8a518e3d96830586`, `cd64c0826cfcecc2`, `3499577823e6a19d`; l.671–762). They would return the old full-data tuning, which is silent leakage (W4, confirmed).
   - Leave `runGPBOOST` alone.
-- Point the GAMLSS-comparison reads (l.557, 1012, 1040) at the new GAMLSS outputs.
+- Point the GAMLSS-comparison reads (l.558, 1013, 1041; currently `analyses/archived/modelNgbSev4FULL4Scaled*`) at the new GAMLSS outputs.
 
 ## 7. Open warning
 

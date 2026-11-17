@@ -8,12 +8,12 @@ modelling project see: [`LIM_PBH`](https://github.com/CeresBarros/LIM_PBH).
 
 Analyses cover:
 
-- Exploratory analysis of fire severity data (`analyses/DAfires_expAnalyses*.Rmd`)
+- Exploratory analysis of fire severity data (`analyses/DAfires_expAnalyses.Rmd`)
 - Gradient-boosted tree models of fire severity via **extreme gradient boosting** (XGBoost) 
 and **Gaussian process tree gradient boosting** (GPBoost)
   (`analyses/DAfires_sevModelsBoost.Rmd`)
 - Zero-one-inflated beta regression models via **GAMLSS**
-  (`analyses/DAfires_sevModelsGAMLSS*.Rmd`)
+  (`analyses/DAfires_sevModelsGAMLSS_ngbAvg.Rmd`)
 - Fire-database processing (CNFD, provincial fire inventories)
 - Data preparation utilities in `analyses/R_tools/`
 
@@ -22,18 +22,45 @@ and **Gaussian process tree gradient boosting** (GPBoost)
 ```
 analyses/
 ├── DAfires_expAnalyses.Rmd            # exploratory analyses
-├── DAfires_sevModelsBoost.Rmd         # XGBoost and GPBoost severity models
-├── DAfires_sevModelsGAMLSS.Rmd        # GAMLSS severity models (old version)
+├── DAfires_collinearityCheck.Rmd      # collinearity screening of candidate predictors
+├── DAfires_dataDictionary.Rmd         # data dictionary of the modelling table
 ├── DAfires_sevModelsGAMLSS_ngbAvg.Rmd # GAMLSS severity models (current)
+├── DAfires_sevModelsBoost.Rmd         # XGBoost (and abandoned GPBoost) severity models
 ├── Fires_CNFD.Rmd / .R                # CNFD fire database prep
 ├── FiresDA_FMAs.R                     # fires × Forest Management Areas
 ├── FI2CASFRI_checkerrors.R            # CASFRI cross-check
-└── R_tools/                           # helper scripts (data prep, summaries)
+├── plot_validationDesign.R            # methods figure (validation design)
+├── R_tools/                           # analysis helpers: data prep, model config, data assembly
+├── templates/                         # Word reference doc and render helpers
+├── Figs/                              # current figures (gitignored)
+├── outputs/                           # current model outputs (gitignored)
+│   ├── gamlss/                        #   fitted models, summaries, CV results; figs/, cache/
+│   ├── xgboost/                       #   same, for XGBoost (when re-activated)
+│   └── holdout/                       #   final holdout predictions and metrics
+├── cacheNEW/                          # reproducible cache of data objects (gitignored; to be renamed cache/)
+├── fireDataJoins/, FireEvents/, firesInFMAs/  # data-prep intermediates (gitignored)
+└── archived/                          # legacy scripts and outputs; mirrors analyses/
+    ├── *.Rmd, *.R                     #   superseded analyses (paths point inside archived/)
+    ├── *.rds, *.RData, *.txt, *.tif   #   legacy model objects and summaries
+    ├── Figs/                          #   legacy figures (incl. those cited in the current manuscript draft)
+    └── cache/                         #   legacy reproducible cache
+R/R_tools/                             # general helper functions (sourced by the Rmds)
+manuscript/                            # Quarto manuscript (Elsevier format)
 0_dataPrep_projections.R               # reproject Alberta fire shapefiles (David Andison's data)
 data/                                  # small reference data + CHECKSUMS; large inputs gitignored
 packages/                              # library path for host R (contents gitignored)
 LIM_FireSevModels.Rproj
 ```
+
+All scripts use paths relative to the repository root. Knit Rmds from the root,
+e.g. `rmarkdown::render("analyses/<file>.Rmd", knit_root_dir = getwd())`.
+
+`analyses/archived/` keeps superseded scripts and their outputs for reference.
+It mirrors the structure of `analyses/`: scripts and model outputs at its top level,
+figures in `archived/Figs/`, and the old cache in `archived/cache/`. Archived
+scripts read and write only inside `archived/`; nothing active depends on it,
+except for the interim manuscript figures and one legacy model object read by
+`DAfires_sevModelsGAMLSS_ngbAvg.Rmd` until it is replaced.
 
 ## Getting started
 
@@ -58,7 +85,7 @@ options(repos = c(
 
 `.Renviron` should set your personal GitHub PAT.
 
-R version 4.5 is the current development target.
+R version 4.6 is the current development target.
 
 3. Open `LIM_FireSevModels.Rproj` in Positron or RStudio.
 

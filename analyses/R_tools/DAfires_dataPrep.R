@@ -1150,7 +1150,7 @@ dataPrepWrapper <- function(resolution = 30,
 
   ## create a binary wetland class
   summaryABSK_AllData[, isWetland := 1]
-  summaryABSK_AllData[isTRUE(WETLAND_CLASS == "notWetland"), isWetland := 0]
+  summaryABSK_AllData[WETLAND_CLASS == "notWetland", isWetland := 0]
 
   ## remove PRODUCTIVE_FOREST column, as it should be coded as forest or not forest in other columns
   if (summaryABSK_AllData[PRODUCTIVE_FOREST != "PF", all(!isForest)]) {

@@ -35,7 +35,11 @@
       "quarto render *": "allow",
       "pdftotext *": "allow",
       "wc *": "allow",
-      "sed *": "allow"
+      "sed *": "allow",
+      "git status *": "allow",
+      "git fetch *": "allow",
+      "f=analyses/R_tools/DAfires_dataPrep.R *": "allow",
+      "grep *": "allow"
     },
     "webfetch": {
       "https://raw.githubusercontent.com/*": "allow"

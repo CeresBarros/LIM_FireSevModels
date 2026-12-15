@@ -50,9 +50,9 @@ Typical run order from raw data:
 
 ## Caching
 
-- Current data cache: `analyses/cacheNEW` (active Rmds). **Pending rename to `analyses/cache`** — the user has jobs caching into `cacheNEW`; do not rename until they say so. After renaming, update `_ngbAvg.Rmd` l.83–84, `DAfires_collinearityCheck.Rmd` l.80–81, `DAfires_dataDictionary.Rmd` l.50, 70 (plan `2026-11-17-archive-plan.md`, rows 26b–27).
-- Old cache moved to `analyses/archived/cache` (2026-11-17; `reproducible::movedCache()` run by the user). Archived scripts point there. Flagged corrupted after a `reproducible` version change.
-- Active scripts still on `analyses/cache` (`DAfires_expAnalyses.Rmd`, `FiresDA_FMAs.R`, Boost Rmd) currently point at a non-existent folder; after the rename they will use the new cache and must be re-run.
+- **2026-12-11 restore:** the project folder was deleted and restored from an older copy (tracked files at `ec2fed0`). **All** caches were then archived: `analyses/archived/cache/` (old, flagged corrupted after a `reproducible` version change; `movedCache()` was run on it 2026-11-17, may need re-running after the restore) and `analyses/archived/cacheNEW/` (Oct–Dec 2026 builds, incl. `cc55d7d2…`, `c4c5bde7…`, `c843ea96…`, `73066e5a…`; file-based backend; superseded). The user rebuilds every cache with the current scripts into a fresh `analyses/cache`.
+- After the rebuild, active scripts point at `analyses/cache`: `_ngbAvg.Rmd` l.83–84, `DAfires_collinearityCheck.Rmd` l.80–81, `DAfires_dataDictionary.Rmd` l.50/70 still say `cacheNEW` and need updating; `DAfires_expAnalyses.Rmd`, `FiresDA_FMAs.R` and the Boost Rmd already use `analyses/cache`. All pinned `cacheId`s in active scripts are stale and must be replaced.
+- Archived scripts point at `analyses/archived/cache`.
 
 ## Data
 
@@ -283,9 +283,9 @@ Tracks legacy code and outputs so nothing is deleted, overwritten or silently re
 ### Caches
 | Path | Size | Status | Notes |
 |---|---|---|---|
-| `analyses/archived/cache/` | 36 GB | archived, flagged corrupted | Moved 2026-11-17, `movedCache()` run. Used by archived Rmds. Do not delete. |
-| `analyses/cacheNEW/` | 3.8 GB | **in use** (current; pending rename to `analyses/cache`) | Data `cc55d7d2a817284e` (rebuilt 2026-11-13 under R 4.6 with the same ID; includes `rangeTemp`). Ring-average `cacheId`: as currently set in `_ngbAvg.Rmd` (was `e66855d04c369d12`) |
-| `analyses/archived/DAfires_expAnalyses_cache/`, `_files/` | 32 MB | archived | knitr chunk cache / figure output from 2023 |
+| `analyses/archived/cache/` | 36 GB | archived, flagged corrupted | Moved 2026-11-17 (`movedCache()` run), restored and re-archived 2026-12-11. Used by archived Rmds. Do not delete. |
+| `analyses/archived/cacheNEW/` | 3.7 GB | archived 2026-12-11, superseded | Oct–Dec 2026 builds (data `cc55d7d2…`/`629d0d34…`/`c4c5bde7…`, burns `c7536dcb…`/`c843ea96…`, rings `e66855d0…`/`7c12ca76…`/`73066e5a…`). Rebuild into `analyses/cache` with current scripts. |
+| `analyses/archived/DAfires_expAnalyses_cache/`, `_files/`, `DAfires_sevModels_cache/` | 32 MB | archived (re-archived 2026-12-11) | knitr chunk cache / figure output from 2023 |
 | pinned `cacheId = "85b6d427b43ff53d"` (CV results) | — | legacy | Commented-out `loadFromCache` in `_ngbAvg.Rmd:590, 691` and legacy Rmds |
 
 ### Data-prep intermediates (`analyses/`)
@@ -325,9 +325,9 @@ Tracks legacy code and outputs so nothing is deleted, overwritten or silently re
 
 - **Naming:** don't use "revalidation" (or other project-history terms) in code, file or object names; it only makes sense to someone who knows the history. Use neutral names (`modelConfig.R`, `modelCfg`, `outputs/<model>/`).
 
-- `analyses/R_tools/modelConfig.R` defines `modelCfg` (seed, holdoutFires, nFolds, bufferDists, predSets, weatherVars); `TODO`s mark undecided values.
-- `analyses/R_tools/buildModelData.R` holds the GAMLSS Rmd's former `dataprep`/`addNgbNoBurns`/`addNgbAvgProperties` code verbatim (bufferDists from config) plus `holdout`/`foldID` columns. The GAMLSS Rmd is the reference for cacheIds and names; the Boost Rmd is untouched until re-activated.
-- Outputs: `analyses/outputs/{gamlss,xgboost,holdout}/` (gitignored); per-framework fit cache in `outputs/<model>/cache`; data cache stays `analyses/cacheNEW` (to be renamed `analyses/cache`).
+- `analyses/R_tools/modelConfig.R` defines `modelCfg` (seed, holdoutFires, nFolds, bufferDists, predSets, and — once redone — `collinearity` thresholds); `TODO`s mark undecided values. **Settings only (decided 2026-12-07):** candidate lists for every covariate type come from `nonCollinearVars.rds`; `weatherVars` is to be removed (the edit was lost in the 2026-12-11 deletion).
+- `analyses/R_tools/buildModelData_DA.R` (renamed from `buildModelData.R` on 2026-12-04; **the rename was lost in the 2026-12-11 deletion and must be redone**, incl. the `source()` in `_ngbAvg.Rmd` l.108) holds the GAMLSS Rmd's former `dataprep`/`addNgbNoBurns`/`addNgbAvgProperties` code verbatim (bufferDists from config) plus `holdout`/`foldID` columns. The GAMLSS Rmd is the reference for cacheIds and names; the Boost Rmd is untouched until re-activated.
+- Outputs: `analyses/outputs/{gamlss,xgboost,holdout}/` (gitignored); per-framework fit cache in `outputs/<model>/cache`; data cache `analyses/cache` (rebuilt after 2026-12-11).
 
 ## Open items
 
@@ -340,5 +340,10 @@ Tracks legacy code and outputs so nothing is deleted, overwritten or silently re
 - **Open:** in `ABToCASFRI()`, the `MOD2_YR` range check assigns the error code to `DIST1_YEAR` instead of `DIST2_YEAR` (no effect on this data).
 - **2026-11-16 data-prep changes in `dataPrepWrapper()` (uncommitted; cache not yet rebuilt):** fixed `unique()` misuse in factor conversion; added logical `isWetland` (`WETLAND_CLASS != "notWetland"`, modifiers ignored; replaces `WETLAND_CLASS` as candidate/ring variable); drops `LA`/`RI`/`FA`/`IN` pixels with `SEV_PROP > 0` (≈2,251 rows, likely errors). Unburned non-vegetated pixels are kept as neighbours but must be excluded as focal pixels in `buildModelData.R`. **Open bug:** `isTRUE(WETLAND_CLASS == "notWetland")` (~l.1153) selects no rows. **Open:** strip `LandCover` wet suffixes, base type for `wet_M`/`wet_S`, `BR` handling. Then rebuild (new `cacheId`) and rerun ring averages. `isForest` ≡ `PF`/`PF_wet_*` levels of `LandCover`.
 - **2026-12-03:** `isTRUE()` bug in `isWetland` fixed by the user; data, Old-ngb burns and ring averages being fully re-cached (ring averages can't be patched per column: parallelised by fire). A pinned `cacheId = "c7536dcb493ad453"` on `calculateNgbBurnsWrapper()` in `buildModelData.R` had returned a stale object (no `bufferSize`). **Gotcha:** pinned `cacheId`s ignore input changes — review them after any upstream data change. **Post-recache checks are a required gate before re-fitting** (list in the plan, step 0): no stale pinned IDs, row count ≈ 455,657 − 2,251, `isWetland` vs `WETLAND_CLASS` consistent, all `ngbPropBurns_*` present in [0, 1], `isWetland` ring means not constant. Record the new `cacheId`s here once done.
+- **2026-12-04/08 decisions (recorded here because their code was lost in the 2026-12-11 deletion; redo before rebuilding caches):**
+  - `LandCoverReduced` in `dataPrepWrapper()`: `PF`, `PF_wet`, `veg` (`BR`/`HG`/`SL`/`ST`), `veg_wet` (incl. `wet_M`/`wet_S`), `nonVeg` (`LA`/`RI`/`FA`/`IN`); also ring-averaged. The wet-suffixed `LandCover` levels are the current coding, not legacy. `isForest` ≡ `PF`/`PF_wet_*`; `isWetland` ≡ `LandCover` containing `wet`.
+  - Old-ngb join must keep all data rows: `ngbNoBurns[summaryABSK_AllData, on = .(pixID, FIRE_NAME)]` (the reverse direction drops pixels).
+  - 215 pixels lacked `ngbPropBurns_*` because `.calculateNgbBurns()` built its raster on the points' bounding box (half a cell short per side). Fix (pad by `resolution`) is in the working tree, uncommitted.
+  - **Scope of genericity (user):** data prep (`DAfires_dataPrep.R`, `buildModelData_DA.R`) is dataset-specific; only variable selection and model fitting/validation must be generic (data-driven, no hard-coded variable names).
 - `manuscript/manuscript.qmd` has a TODO comment after the YAML header: Table 1's non-forest types omit bryoid (`BR`) and lake (`LA`).
 

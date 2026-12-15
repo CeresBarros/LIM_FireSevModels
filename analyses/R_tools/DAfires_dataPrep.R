@@ -935,279 +935,289 @@ cleanAndBindFireData <- function(files, fireDataPath) {
 #'   Character columns are factors, and `SMR_ord` is ordered.
 #'
 dataPrepWrapper <- function(resolution = 30,
-                            fireDataPath = "data/fires_Dave/fireSev",
-                            vegDataPath = "data/fires_Dave/prefireVeg",
-                            topoDataPath = "data/fires_Dave/DEM/Grid30Intersect",
-                            weatherDataPath = "data/fires_Dave/fireWeather",
-                            doCache = TRUE) {
+  fireDataPath = "data/fires_Dave/fireSev",
+  vegDataPath = "data/fires_Dave/prefireVeg",
+  topoDataPath = "data/fires_Dave/DEM/Grid30Intersect",
+  weatherDataPath = "data/fires_Dave/fireWeather",
+  doCache = TRUE) {
 
-  message(cyan("Joining severity, vegetation, topo. and weather datasets..."))
-  ABSK_AllData <- Cache(ABSKfires_DataPrep,
-                        fireDataPath = fireDataPath,
-                        vegDataPath = vegDataPath,
-                        topoDataPath = topoDataPath,
-                        weatherDataPath = weatherDataPath,
-                        resolution = resolution,
-                        cacheId = "2a6849eca671d72b",
-                        doCache = doCache,
-                        bindAllFires = FALSE,
-                        useCache = doCache,
-                        userTags = "ABSKfires_DataPrep",
-                        omitArgs = c("bindAllFires", "doCache", "userTags"))
+message(cyan("Joining severity, vegetation, topo. and weather datasets..."))
+ABSK_AllData <- Cache(ABSKfires_DataPrep,
+fireDataPath = fireDataPath,
+vegDataPath = vegDataPath,
+topoDataPath = topoDataPath,
+weatherDataPath = weatherDataPath,
+resolution = resolution,
+cacheId = "2a6849eca671d72b",
+doCache = doCache,
+bindAllFires = FALSE,
+useCache = doCache,
+userTags = "ABSKfires_DataPrep",
+omitArgs = c("bindAllFires", "doCache", "userTags"))
 
-  ## exclude event perimeter patch type
-  # memory.limit(size = 64000)
-  ABSK_AllData <- subset(x = ABSK_AllData, PatchType != "eventPerim")
-  amc::.gc()
+## exclude event perimeter patch type
+# memory.limit(size = 64000)
+ABSK_AllData <- subset(x = ABSK_AllData, PatchType != "eventPerim")
+amc::.gc()
 
-  ## remove columns with no data
-  keepCols <- sapply(ABSK_AllData, FUN = function(x) !all(is.na(x)))
-  ABSK_AllData <- ABSK_AllData[, .SD, .SDcols = keepCols]
-  keepCols2 <- sapply(ABSK_AllData, FUN = function(x) !all(x == 0, na.rm = TRUE))
-  ABSK_AllData <- ABSK_AllData[, .SD, .SDcols = keepCols2]
-  amc::.gc()
+## remove columns with no data
+keepCols <- sapply(ABSK_AllData, FUN = function(x) !all(is.na(x)))
+ABSK_AllData <- ABSK_AllData[, .SD, .SDcols = keepCols]
+keepCols2 <- sapply(ABSK_AllData, FUN = function(x) !all(x == 0, na.rm = TRUE))
+ABSK_AllData <- ABSK_AllData[, .SD, .SDcols = keepCols2]
+amc::.gc()
 
-  ## calculate stand age at fire year by subtracting fire year - makes negative values
-  ABSK_AllData[!is.na(ORIGIN_UPPER), STAND_AGE := FIRE_YEAR - ORIGIN_UPPER]
+## calculate stand age at fire year by subtracting fire year - makes negative values
+ABSK_AllData[!is.na(ORIGIN_UPPER), STAND_AGE := FIRE_YEAR - ORIGIN_UPPER]
 
-  ## convert SMR to ordinal variable (moister as values increase)
-  ABSK_AllData[SMR == "D", SMR_ord := 1]
-  ABSK_AllData[SMR == "F", SMR_ord := 2]
-  ABSK_AllData[SMR == "M", SMR_ord := 3]
-  ABSK_AllData[SMR == "W", SMR_ord := 4]
-  ABSK_AllData[SMR == "A", SMR_ord := 5]
+## convert SMR to ordinal variable (moister as values increase)
+ABSK_AllData[SMR == "D", SMR_ord := 1]
+ABSK_AllData[SMR == "F", SMR_ord := 2]
+ABSK_AllData[SMR == "M", SMR_ord := 3]
+ABSK_AllData[SMR == "W", SMR_ord := 4]
+ABSK_AllData[SMR == "A", SMR_ord := 5]
 
-  ABSK_AllData[, SMR_ord := as.ordered(SMR_ord)]
+ABSK_AllData[, SMR_ord := as.ordered(SMR_ord)]
 
-  ## summarise weather data - faster if not cached
-  message(cyan("Summarising weather data..."))
+## summarise weather data - faster if not cached
+message(cyan("Summarising weather data..."))
 
-  # cacheExtra <- CacheDigest(ABSK_AllData) ## too slow
-  seed <- .Random.seed
-  set.seed(1234)
-  cacheExtra <- CacheDigest(ABSK_AllData[sample(1:nrow(ABSK_AllData), size = 5000, replace = FALSE),])
-  set.seed(seed)
-  summaryABSK_AllData <- Cache(summarizeABSK_AllData,
-                               DT = ABSK_AllData,
-                               dim = cacheExtra,
-                               days = 1:3,
-                               omitArgs = c("DT"),
-                               cacheId = "920174dd1dd11cc4",
-                               showSimilar = TRUE,
-                               useCache = doCache)
+# cacheExtra <- CacheDigest(ABSK_AllData) ## too slow
+seed <- .Random.seed
+set.seed(1234)
+cacheExtra <- CacheDigest(ABSK_AllData[sample(1:nrow(ABSK_AllData), size = 5000, replace = FALSE),])
+set.seed(seed)
+summaryABSK_AllData <- Cache(summarizeABSK_AllData,
+     DT = ABSK_AllData,
+     dim = cacheExtra,
+     days = 1:3,
+     omitArgs = c("DT"),
+     cacheId = "920174dd1dd11cc4",
+     showSimilar = TRUE,
+     useCache = doCache)
 
-  ## collapse species into more generic categories
-  message(cyan("Aggregating species..."))
-  summaryABSK_AllData[, FlamConif := sum(`Pice glau`, `Pice mari`, `Pice enge`,
-                                         `Pinu cont`, `Pinu bank`, na.rm = TRUE),
-                      by = pixID]
-  summaryABSK_AllData[, Abie := sum(`Abie bals`, `Abie lasi`, na.rm = TRUE),
-                      by = pixID]
-  summaryABSK_AllData[, Decid := sum(`Popu trem`, `Popu balb`, `Betu papy`, na.rm = TRUE),
-                      by = pixID]
+## collapse species into more generic categories
+message(cyan("Aggregating species..."))
+summaryABSK_AllData[, FlamConif := sum(`Pice glau`, `Pice mari`, `Pice enge`,
+               `Pinu cont`, `Pinu bank`, na.rm = TRUE),
+by = pixID]
+summaryABSK_AllData[, Abie := sum(`Abie bals`, `Abie lasi`, na.rm = TRUE),
+by = pixID]
+summaryABSK_AllData[, Decid := sum(`Popu trem`, `Popu balb`, `Betu papy`, na.rm = TRUE),
+by = pixID]
 
-  ## change Lari lari to simpler name
-  setnames(summaryABSK_AllData, "Lari lari", "Lari")
-  
-  ## collapse non-forested variables
-  message(cyan("Aggregating non-forested classes..."))
-  if (dim(summaryABSK_AllData[!is.na(NATURALLY_NON_VEG) & !is.na(NON_FORESTED_VEG)])[1] |
-      dim(summaryABSK_AllData[!is.na(NATURALLY_NON_VEG) & !is.na(NON_FORESTED_ANTHRO)])[1] |
-      dim(summaryABSK_AllData[!is.na(NON_FORESTED_VEG) & !is.na(NON_FORESTED_ANTHRO)])[1])
-    warning("> 1 non-forest class type present")
-    
-  collapseCols <- function(x) {
-    x <- unlist(x)
-    names(x) <- NULL
-    if (all(is.na(x)))
-      NA_character_
-      else
-        x[!is.na(x)]
-  }
-  
-  ## collapse non forest veg types into a single column
-  cols <- c("NATURALLY_NON_VEG", "NON_FORESTED_VEG", "NON_FORESTED_ANTHRO")
-  summaryABSK_AllData[, (cols) := lapply(.SD, as.character), .SDcols = cols]
-  summaryABSK_AllData[, LandCover := collapseCols(c(.SD)), .SDcols = cols, by = pixID]
-  summaryABSK_AllData[, (cols) := NULL]
-  
-  summaryABSK_AllData[, isForest := 0]
-  summaryABSK_AllData[is.na(LandCover), isForest := 1]
-  ## the line above isn't always true as some wetlands (w/ LandCover == NA) are not forests
-  summaryABSK_AllData[!is.na(WETLAND_CLASS) & !WETLAND_VEG_MOD %in% c("F", "T"), isForest := 0]   
+## change Lari lari to simpler name
+setnames(summaryABSK_AllData, "Lari lari", "Lari")
 
-  ## If LandCover is NA and is either not a wetland or a treed wetland, then it's a 'productive forest'
-  summaryABSK_AllData[is.na(LandCover) & isForest == 1, LandCover := "PF"]  ## for "productive forest"
+## collapse non-forested variables
+message(cyan("Aggregating non-forested classes..."))
+if (dim(summaryABSK_AllData[!is.na(NATURALLY_NON_VEG) & !is.na(NON_FORESTED_VEG)])[1] |
+dim(summaryABSK_AllData[!is.na(NATURALLY_NON_VEG) & !is.na(NON_FORESTED_ANTHRO)])[1] |
+dim(summaryABSK_AllData[!is.na(NON_FORESTED_VEG) & !is.na(NON_FORESTED_ANTHRO)])[1])
+warning("> 1 non-forest class type present")
 
+collapseCols <- function(x) {
+x <- unlist(x)
+names(x) <- NULL
+if (all(is.na(x)))
+NA_character_
+else
+x[!is.na(x)]
+}
 
-  ## Replace NA's with sensible values to avoid excluding non-forested points from analyses
-  ## NAs -> 0:
-  forAtts <- c("UNDERSTOREY", "STAND_AGE",
-               "HEIGHT_UPPER", "HEIGHT_LOWER",
-               "ORIGIN_UPPER", "ORIGIN_LOWER",
-               "CROWN_CLOSURE_LOWER", "CROWN_CLOSURE_UPPER", "STAND_STRUCTURE_PER",
-               "Decid", "Abie", "FlamConif",
-               "Pice glau", "Pinu cont", "Pice mari", "Lari", "Popu trem",
-               "Betu papy", "Abie bals", "Pinu bank", "Pice enge", "Abie lasi", "Popu balb")
+## collapse non forest veg types into a single column
+cols <- c("NATURALLY_NON_VEG", "NON_FORESTED_VEG", "NON_FORESTED_ANTHRO")
+summaryABSK_AllData[, (cols) := lapply(.SD, as.character), .SDcols = cols]
+summaryABSK_AllData[, LandCover := collapseCols(c(.SD)), .SDcols = cols, by = pixID]
+summaryABSK_AllData[, (cols) := NULL]
 
-  for (col in forAtts) {
-    if (is.null(summaryABSK_AllData[[col]])) next
-    rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
-    set(summaryABSK_AllData, rowIDs, col, 0L)
-  }
+summaryABSK_AllData[, isForest := 0]
+summaryABSK_AllData[is.na(LandCover), isForest := 1]
+## the line above isn't always true as some wetlands (w/ LandCover == NA) are not forests
+summaryABSK_AllData[!is.na(WETLAND_CLASS) & !WETLAND_VEG_MOD %in% c("F", "T"), isForest := 0]
 
-  ## NAs -> 1:
-  forAtts <- c("LAYER", "LAYER_RANK")
-  for (col in forAtts) {
-    if (is.null(summaryABSK_AllData[[col]])) next
-    rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
-    set(summaryABSK_AllData, rowIDs, col, 1L)
-  }
-
-  ## Site productivity -- NA's replaced with "unknown"
-  summaryABSK_AllData[is.na(SITE_CLASS), SITE_CLASS := "unknown"]
-
-  ## Disturbances -- DIST2/3 may not exist.
-  summaryABSK_AllData[is.na(DIST1), DIST1 := "notDisturbed"]
-
-  forAtts <- c("DIST1_YEAR", "DIST1_EXTENT_UPPER", "DIST1_EXTENT_LOWER")
-  for (col in forAtts) {
-    if (is.null(summaryABSK_AllData[[col]])) next
-    rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
-    set(summaryABSK_AllData, rowIDs, col, 0L)
-  }
-
-  if (!is.null(summaryABSK_AllData[["DIST2"]])) {
-    summaryABSK_AllData[is.na(DIST2), DIST2 := "notDisturbed"]
-    forAtts <- c("DIST2_YEAR", "DIST2_EXTENT_UPPER", "DIST2_EXTENT_LOWER")
-    for (col in forAtts) {
-      if (is.null(summaryABSK_AllData[[col]])) next
-      rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
-      set(summaryABSK_AllData, rowIDs, col, 0L)
-    }
-  }
-
-  if (!is.null(summaryABSK_AllData[["DIST3"]])) {
-    summaryABSK_AllData[is.na(DIST3), DIST3 := "notDisturbed"]
-    forAtts <- c("DIST3_YEAR", "DIST3_EXTENT_UPPER", "DIST3_EXTENT_LOWER")
-    for (col in forAtts) {
-      if (is.null(summaryABSK_AllData[[col]])) next
-      rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
-      set(summaryABSK_AllData, rowIDs, col, 0L)
-    }
-  }
-
-  ## Soil moisture regime -- round 1
-  summaryABSK_AllData[, SMR_ord := as.integer(SMR_ord)]  ## remove levels first
-
-  ## for the next ones deal with forest and non-forest veg differently.
-  nonForestDT <- summaryABSK_AllData[isForest == 0]
-  forestDT <- summaryABSK_AllData[isForest == 1]
-
-  ## Wetlands - if not-NA, wetlands get LandCover with a "wet" suffix and the wetland code
-  forestDT[!is.na(WETLAND_CLASS), LandCover := paste(LandCover, "wet", WETLAND_CLASS, sep = "_")]
-  nonForestDT[!is.na(WETLAND_CLASS) & !is.na(LandCover), LandCover := paste(LandCover, "wet", WETLAND_CLASS, sep = "_")]
-  nonForestDT[!is.na(WETLAND_CLASS) & is.na(LandCover), LandCover := paste("wet", WETLAND_CLASS, sep = "_")]
-
-  ## Soil moisture regime - round 2
-  ## no need to do this for forestDT as LandCover won't match the codes
-  LCcodes <- c("WA", "RI", "OC", "LA", "SI", "TF", "LG")
-  nonForestDT[is.na(SMR) & sub("_wet_.*", "", LandCover) %in% LCcodes,
-              `:=`(SMR = "A", SMR_ord = 5L)]
-  
-  LCcodes <- c("FL")
-  nonForestDT[is.na(SMR) & sub("_wet_.*", "", LandCover) %in% LCcodes,
-    `:=`(SMR = "W", SMR_ord = 4L)]
-
-  ## remaining NAs become unknown
-  nonForestDT[is.na(SMR), SMR := "unknown"]
-  forestDT[is.na(SMR), SMR := "unknown"]
+## If LandCover is NA and is either not a wetland or a treed wetland, then it's a 'productive forest'
+summaryABSK_AllData[is.na(LandCover) & isForest == 1, LandCover := "PF"]  ## for "productive forest"
 
 
-  ## STAND_STRUCTURE - assuming a single layer (S) if not specified
-  forestDT[is.na(STAND_STRUCTURE) & any(LAYER > 1, na.rm = TRUE), STAND_STRUCTURE := "M", by = P_ID]
-  forestDT[is.na(STAND_STRUCTURE) & !any(LAYER > 1, na.rm = TRUE), STAND_STRUCTURE := "S", by = P_ID]
-  nonForestDT[is.na(STAND_STRUCTURE), STAND_STRUCTURE := "S"]
+## Replace NA's with sensible values to avoid excluding non-forested points from analyses
+## NAs -> 0:
+forAtts <- c("UNDERSTOREY", "STAND_AGE",
+"HEIGHT_UPPER", "HEIGHT_LOWER",
+"ORIGIN_UPPER", "ORIGIN_LOWER",
+"CROWN_CLOSURE_LOWER", "CROWN_CLOSURE_UPPER", "STAND_STRUCTURE_PER",
+"Decid", "Abie", "FlamConif",
+"Pice glau", "Pinu cont", "Pice mari", "Lari", "Popu trem",
+"Betu papy", "Abie bals", "Pinu bank", "Pice enge", "Abie lasi", "Popu balb")
 
-  summaryABSK_AllData <- rbind(forestDT, nonForestDT)
+for (col in forAtts) {
+if (is.null(summaryABSK_AllData[[col]])) next
+rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
+set(summaryABSK_AllData, rowIDs, col, 0L)
+}
 
-  ## check Wetland NA matches now that the full dataset is back
-  ## is.na(wetland columns) get "notWetland" if NA's match, or unknown if main wetland class is not NA.
-  ## note that WETLAND_CLASS needs to come last for the checks to work.
-  forAtts <- c("WETLAND_VEG_MOD", "WETLAND_LAND_MOD", "WETLAND_LOCAL_MOD", "WETLAND_CLASS") 
-  for (col in forAtts) {
-    if (is.null(summaryABSK_AllData[[col]])) next
-    if (any(is.na(summaryABSK_AllData[["WETLAND_CLASS"]]) & !is.na(summaryABSK_AllData[[col]]))) {
-      stop("WETLAND_CLASS is NA, but associated modifiers are not.")
-    }
-    if (col != "WETLAND_CLASS") { 
-      summaryABSK_AllData[!is.na(summaryABSK_AllData[["WETLAND_CLASS"]]) & is.na(summaryABSK_AllData[[col]]), (col) := "unknown"]
-      summaryABSK_AllData[is.na(summaryABSK_AllData[["WETLAND_CLASS"]]) & is.na(summaryABSK_AllData[[col]]), (col) := "notWetland"]
-    } else {
-      summaryABSK_AllData[is.na(summaryABSK_AllData[[col]]), (col) := "notWetland"]
-    }
-  }
+## NAs -> 1:
+forAtts <- c("LAYER", "LAYER_RANK")
+for (col in forAtts) {
+if (is.null(summaryABSK_AllData[[col]])) next
+rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
+set(summaryABSK_AllData, rowIDs, col, 1L)
+}
 
-  ## create a binary wetland class
-  summaryABSK_AllData[, isWetland := 1]
-  summaryABSK_AllData[WETLAND_CLASS == "notWetland", isWetland := 0]
+## Site productivity -- NA's replaced with "unknown"
+summaryABSK_AllData[is.na(SITE_CLASS), SITE_CLASS := "unknown"]
 
-  ## remove PRODUCTIVE_FOREST column, as it should be coded as forest or not forest in other columns
-  if (summaryABSK_AllData[PRODUCTIVE_FOREST != "PF", all(!isForest)]) {
-    if (summaryABSK_AllData[PRODUCTIVE_FOREST == "PF", all(isForest)]) {
-      ## PRODUCTIVE_FOREST column can be removed, as it is coded into a non-forest type in `LandCover`
-      summaryABSK_AllData[, PRODUCTIVE_FOREST := NULL]
-    } else {
-      if (summaryABSK_AllData[PRODUCTIVE_FOREST == "PF" & !isForest, all(!is.na(LandCover))]) {
-        ## PRODUCTIVE_FOREST column can be removed, as it is coded into a non-forest type in `LandCover`
-        summaryABSK_AllData[, PRODUCTIVE_FOREST := NULL]
-      } else {
-        stop("There is a mismatch between land-cover/forest type columns")
-      }
-    }
-  } else {
-    stop("There is a mismatch between land-cover/forest type columns")
-  }
+## Disturbances -- DIST2/3 may not exist.
+summaryABSK_AllData[is.na(DIST1), DIST1 := "notDisturbed"]
+
+forAtts <- c("DIST1_YEAR", "DIST1_EXTENT_UPPER", "DIST1_EXTENT_LOWER")
+for (col in forAtts) {
+if (is.null(summaryABSK_AllData[[col]])) next
+rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
+set(summaryABSK_AllData, rowIDs, col, 0L)
+}
+
+if (!is.null(summaryABSK_AllData[["DIST2"]])) {
+summaryABSK_AllData[is.na(DIST2), DIST2 := "notDisturbed"]
+forAtts <- c("DIST2_YEAR", "DIST2_EXTENT_UPPER", "DIST2_EXTENT_LOWER")
+for (col in forAtts) {
+if (is.null(summaryABSK_AllData[[col]])) next
+rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
+set(summaryABSK_AllData, rowIDs, col, 0L)
+}
+}
+
+if (!is.null(summaryABSK_AllData[["DIST3"]])) {
+summaryABSK_AllData[is.na(DIST3), DIST3 := "notDisturbed"]
+forAtts <- c("DIST3_YEAR", "DIST3_EXTENT_UPPER", "DIST3_EXTENT_LOWER")
+for (col in forAtts) {
+if (is.null(summaryABSK_AllData[[col]])) next
+rowIDs <- which(is.na(summaryABSK_AllData[[col]]))
+set(summaryABSK_AllData, rowIDs, col, 0L)
+}
+}
+
+## Soil moisture regime -- round 1
+summaryABSK_AllData[, SMR_ord := as.integer(SMR_ord)]  ## remove levels first
+
+## for the next ones deal with forest and non-forest veg differently.
+nonForestDT <- summaryABSK_AllData[isForest == 0]
+forestDT <- summaryABSK_AllData[isForest == 1]
+
+## Wetlands - if not-NA, wetlands get LandCover with a "wet" suffix and the wetland code
+forestDT[!is.na(WETLAND_CLASS), LandCover := paste(LandCover, "wet", WETLAND_CLASS, sep = "_")]
+nonForestDT[!is.na(WETLAND_CLASS) & !is.na(LandCover), LandCover := paste(LandCover, "wet", WETLAND_CLASS, sep = "_")]
+nonForestDT[!is.na(WETLAND_CLASS) & is.na(LandCover), LandCover := paste("wet", WETLAND_CLASS, sep = "_")]
+
+## Soil moisture regime - round 2
+## no need to do this for forestDT as LandCover won't match the codes
+LCcodes <- c("WA", "RI", "OC", "LA", "SI", "TF", "LG")
+nonForestDT[is.na(SMR) & sub("_wet_.*", "", LandCover) %in% LCcodes,
+`:=`(SMR = "A", SMR_ord = 5L)]
+
+LCcodes <- c("FL")
+nonForestDT[is.na(SMR) & sub("_wet_.*", "", LandCover) %in% LCcodes,
+`:=`(SMR = "W", SMR_ord = 4L)]
+
+## remaining NAs become unknown
+nonForestDT[is.na(SMR), SMR := "unknown"]
+forestDT[is.na(SMR), SMR := "unknown"]
 
 
-  ## rescale severity from 0-1
-  message(cyan("Rescaling severity to [0,1], and converting 97.5% severity to 100%..."))
+## STAND_STRUCTURE - assuming a single layer (S) if not specified
+forestDT[is.na(STAND_STRUCTURE) & any(LAYER > 1, na.rm = TRUE), STAND_STRUCTURE := "M", by = P_ID]
+forestDT[is.na(STAND_STRUCTURE) & !any(LAYER > 1, na.rm = TRUE), STAND_STRUCTURE := "S", by = P_ID]
+nonForestDT[is.na(STAND_STRUCTURE), STAND_STRUCTURE := "S"]
 
-  summaryABSK_AllData[, SEV_PROP := SEV_CONT/100]
-  ## convert the highest fire severity to 1
-  summaryABSK_AllData[SEV_PROP == 0.9750, SEV_PROP := 1.0]
+summaryABSK_AllData <- rbind(forestDT, nonForestDT)
 
-  ## change some columns to numeric
-  cols <- grep("mean|max|min|cv|range|pixID|P_ID|Duration|ORIGIN|HEIGHT|isForest|SEV_PROP|Aspect|^CTI$|PctSlope|SurfReliefRatio|SurfAspectRatio|Elevation", names(summaryABSK_AllData), value = TRUE)
-  str(summaryABSK_AllData[, ..cols])
-  summaryABSK_AllData <- summaryABSK_AllData[, (cols) := lapply(.SD, as.numeric), .SDcols = cols]
+## check Wetland NA matches now that the full dataset is back
+## is.na(wetland columns) get "notWetland" if NA's match, or unknown if main wetland class is not NA.
+## note that WETLAND_CLASS needs to come last for the checks to work.
+forAtts <- c("WETLAND_VEG_MOD", "WETLAND_LAND_MOD", "WETLAND_LOCAL_MOD", "WETLAND_CLASS")
+for (col in forAtts) {
+if (is.null(summaryABSK_AllData[[col]])) next
+if (any(is.na(summaryABSK_AllData[["WETLAND_CLASS"]]) & !is.na(summaryABSK_AllData[[col]]))) {
+stop("WETLAND_CLASS is NA, but associated modifiers are not.")
+}
+if (col != "WETLAND_CLASS") {
+summaryABSK_AllData[!is.na(summaryABSK_AllData[["WETLAND_CLASS"]]) & is.na(summaryABSK_AllData[[col]]), (col) := "unknown"]
+summaryABSK_AllData[is.na(summaryABSK_AllData[["WETLAND_CLASS"]]) & is.na(summaryABSK_AllData[[col]]), (col) := "notWetland"]
+} else {
+summaryABSK_AllData[is.na(summaryABSK_AllData[[col]]), (col) := "notWetland"]
+}
+}
 
-  ## calculate SMR_wet
-  message(cyan("Creating binary 'wet' SMR variable..."))
-  summaryABSK_AllData[, SMR_wet := as.integer(grepl("4|5", SMR_ord))]
-  summaryABSK_AllData[is.na(SMR_ord), SMR_wet := NA]
+## create a binary wetland class
+summaryABSK_AllData[, isWetland := 1]
+summaryABSK_AllData[WETLAND_CLASS == "notWetland", isWetland := 0]
 
-  ## fix Area column (not used but still)
-  message(cyan("Data fixes and column class adjustments..."))
-  summaryABSK_AllData[, Area := as.integer(sub(",", "", Area))]
+## remove PRODUCTIVE_FOREST column, as it should be coded as forest or not forest in other columns
+if (summaryABSK_AllData[PRODUCTIVE_FOREST != "PF", all(!isForest)]) {
+if (summaryABSK_AllData[PRODUCTIVE_FOREST == "PF", all(isForest)]) {
+## PRODUCTIVE_FOREST column can be removed, as it is coded into a non-forest type in `LandCover`
+summaryABSK_AllData[, PRODUCTIVE_FOREST := NULL]
+} else {
+if (summaryABSK_AllData[PRODUCTIVE_FOREST == "PF" & !isForest, all(!is.na(LandCover))]) {
+## PRODUCTIVE_FOREST column can be removed, as it is coded into a non-forest type in `LandCover`
+summaryABSK_AllData[, PRODUCTIVE_FOREST := NULL]
+} else {
+stop("There is a mismatch between land-cover/forest type columns")
+}
+}
+} else {
+stop("There is a mismatch between land-cover/forest type columns")
+}
 
-  ## disturbance years and percentages should be integer
-  cols <- grep("YEAR|_PER$", names(summaryABSK_AllData), value = TRUE)
-  summaryABSK_AllData[, (cols) := lapply(.SD, as.integer), .SDcols = cols]
 
-  ## make some columns factors
-  cols <- unique(c("FIRE_NAME", "Czone1", "NR1", names(which(sapply(summaryABSK_AllData, is.character)))))
-  summaryABSK_AllData <- summaryABSK_AllData[, (cols) := lapply(.SD, as.factor), .SDcols = cols]
+## create another LC variable that groups some LC types and reduces data sparsity
+summaryABSK_AllData[grepl("^BR|^HG|^SL|^ST", LandCover), LandCoverReduced := "veg"]
+summaryABSK_AllData[grepl("^PF", LandCover), LandCoverReduced := "PF"]
+summaryABSK_AllData[grepl("^LA|^RI|^FA|^IN", LandCover), LandCoverReduced := "nonVeg"]
+summaryABSK_AllData[grepl("wet", LandCover), LandCoverReduced := paste0(LandCoverReduced, "_wet")]
 
-  ## make SMR_ord ordered again
-  summaryABSK_AllData[, SMR_ord := as.ordered(SMR_ord)]
+summaryABSK_AllData[grepl("NA_wet", LandCoverReduced), LandCoverReduced := "veg_wet"]   ## wetlands are vegetated even if they had an absent LC class
 
-  ## make some columns boolean
-  cols <- c("UNDERSTOREY", "isForest", "SMR_wet", "isWetland")
-  summaryABSK_AllData <- summaryABSK_AllData[, (cols) := lapply(.SD, as.logical), .SDcols = cols]
+summaryABSK_AllData[, LandCoverReduced := as.factor(LandCoverReduced)]
 
-  ## exclude non-vegetated pixels that have severity > 0-- these are likely errors
-  summaryABSK_AllData <- summaryABSK_AllData[!(grepl("^LA|^RI|^FA|^IN", LandCover) & SEV_PROP > 0),]
+## rescale severity from 0-1
+message(cyan("Rescaling severity to [0,1], and converting 97.5% severity to 100%..."))
 
-  return(summaryABSK_AllData)
+summaryABSK_AllData[, SEV_PROP := SEV_CONT/100]
+## convert the highest fire severity to 1
+summaryABSK_AllData[SEV_PROP == 0.9750, SEV_PROP := 1.0]
+
+## change some columns to numeric
+cols <- grep("mean|max|min|cv|range|pixID|P_ID|Duration|ORIGIN|HEIGHT|isForest|SEV_PROP|Aspect|^CTI$|PctSlope|SurfReliefRatio|SurfAspectRatio|Elevation", names(summaryABSK_AllData), value = TRUE)
+str(summaryABSK_AllData[, ..cols])
+summaryABSK_AllData <- summaryABSK_AllData[, (cols) := lapply(.SD, as.numeric), .SDcols = cols]
+
+## calculate SMR_wet
+message(cyan("Creating binary 'wet' SMR variable..."))
+summaryABSK_AllData[, SMR_wet := as.integer(grepl("4|5", SMR_ord))]
+summaryABSK_AllData[is.na(SMR_ord), SMR_wet := NA]
+
+## fix Area column (not used but still)
+message(cyan("Data fixes and column class adjustments..."))
+summaryABSK_AllData[, Area := as.integer(sub(",", "", Area))]
+
+## disturbance years and percentages should be integer
+cols <- grep("YEAR|_PER$", names(summaryABSK_AllData), value = TRUE)
+summaryABSK_AllData[, (cols) := lapply(.SD, as.integer), .SDcols = cols]
+
+## make some columns factors
+cols <- unique(c("FIRE_NAME", "Czone1", "NR1", names(which(sapply(summaryABSK_AllData, is.character)))))
+summaryABSK_AllData <- summaryABSK_AllData[, (cols) := lapply(.SD, as.factor), .SDcols = cols]
+
+## make SMR_ord ordered again
+summaryABSK_AllData[, SMR_ord := as.ordered(SMR_ord)]
+
+## make some columns boolean
+cols <- c("UNDERSTOREY", "isForest", "SMR_wet", "isWetland")
+summaryABSK_AllData <- summaryABSK_AllData[, (cols) := lapply(.SD, as.logical), .SDcols = cols]
+
+## exclude non-vegetated pixels that have severity > 0-- these are likely errors
+summaryABSK_AllData <- summaryABSK_AllData[!(grepl("^LA|^RI|^FA|^IN", LandCover) & SEV_PROP > 0),]
+
+return(summaryABSK_AllData)
 }

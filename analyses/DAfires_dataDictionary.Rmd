@@ -47,7 +47,7 @@ dataCacheId <- "cc55d7d2a817284e"
 ## use an object already in the knitting environment if present
 ## (e.g. if the cache entry is unavailable), otherwise load it from the cache
 if (!exists("summaryABSK_AllData", inherits = FALSE)) {
-  summaryABSK_AllData <- reproducible::loadFromCache(cachePath = "analyses/cacheNEW",
+  summaryABSK_AllData <- reproducible::loadFromCache(cachePath = "analyses/cache",
                                                      cacheId = dataCacheId)
 }
 

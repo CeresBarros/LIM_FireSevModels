@@ -80,8 +80,7 @@ figDir <- "analyses/Figs"
 dir.create(figDir, showWarnings = FALSE)
 
 options("reproducible.useNewDigestAlgorithm" = TRUE,
-        # "reproducible.cachePath" = "analyses/cache",
-        "reproducible.cachePath" = "analyses/cacheNEW",  ## the cache above got screwed up changing reproducible versions.
+        "reproducible.cachePath" = "analyses/cache",
         "reproducible.useMemoise" = FALSE,
         "future.globals.maxSize" = +Inf)
 
@@ -485,7 +484,8 @@ crossValidResults3 <- Cache(crossValidFunction,
                             cacheObj2 = na.omit(summaryABSK_AllData[, cols, with = FALSE])$pixID,
                             parallel = FALSE,
                             workers = 2,
-                            # useCache = "overwrite",   ## cacheId = 85b6d427b43ff53d
+                            # useCache = "overwrite",   
+                            # cacheId = "",  update
                             # showSimilar = TRUE,
                             userTags = c("validation", "modelNgbAvg4FULL4"),
                             omitArgs = c("fullDT", "origData", "userTags", "parallel", "workers"))

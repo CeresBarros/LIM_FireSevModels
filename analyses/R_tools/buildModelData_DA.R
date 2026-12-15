@@ -8,7 +8,7 @@ resolution = 30
 
 summaryABSK_AllData <- reproducible::Cache(
   dataPrepWrapper,
-  resolution = resolution, 
+  resolution = resolution,
   fireDataPath = "data/fires_Dave/fireSev",
   vegDataPath = "data/fires_Dave/prefireVeg",
   topoDataPath = "data/fires_Dave/DEM/Grid30Intersect",
@@ -63,11 +63,11 @@ vars <- c(vars$topographic, vars$vegetation)
 ## add a few others that are model candidates and which neighbourhood averages need to be calculated
 ## e.g. flammable conifers has to be in despite correlations with isForest.
 ## weather variables are candidates but do not vary spatially.
-vars <- unique(c(vars, "STAND_STRUCTURE", "UNDERSTOREY", "LandCover", "isForest", "isWetland", "DIST1", "DIST2", "SMR_ord", "SMR_wet",
+vars <- unique(c(vars, "STAND_STRUCTURE", "UNDERSTOREY", "LandCover", "LandCoverReduced", "isForest", "isWetland", "DIST1", "DIST2", "SMR_ord", "SMR_wet",
                  "FlamConif",
                  "pixID", "FIRE_NAME", "Lat", "Long"))
 
-## subset columns of interest, keeping pix/fireID coordinates 
+## subset columns of interest, keeping pix/fireID coordinates
 dataPoints <- summaryABSK_AllData[, ..vars]
 
 ## convert logical to binary. averages will be the proportion of 1s
@@ -121,7 +121,7 @@ ngbAvgs <- Cache(calculateNgbAvgsWrapper,
                  # parallel = TRUE,
                  cores = 5,
                  useCache = doCache,
-                #  cacheId = "c7536dcb493ad453",  ## needs to be overwritten re-cached
+                #  cacheId = "",  ## needs to be overwritten re-cached
                  userTags = "ngbAvg",
                  omitArgs = c("useCache", "userTags", "cores", "parallel"))
 

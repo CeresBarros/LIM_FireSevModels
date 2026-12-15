@@ -105,7 +105,7 @@ dir.create(fitCachePath, recursive = TRUE, showWarnings = FALSE)
 
 ```{r buildModelData, include = FALSE, cache = FALSE}
 ## data load, neighbourhood burn proportions and ring averages; see the script
-source("analyses/R_tools/buildModelData.R")
+source("analyses/R_tools/buildModelData_DA.R")
 ```
 
 ## subsample data for faster fitting/variable selection:

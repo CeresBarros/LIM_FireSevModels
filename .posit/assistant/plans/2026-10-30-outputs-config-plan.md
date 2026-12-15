@@ -1,6 +1,6 @@
 # Plan: output folders, shared config and data-assembly script for the severity models
 
-Sub-plan of `2026-10-29-1508-plan.md`. Status: **approved 2026-11-16; "me" items done** (config, `buildModelData.R`, Rmd setup + data chunk, `.gitignore`, `outputs/gamlss/{figs,cache}`, `outputs/holdout/`). Remaining rows are yours.
+Sub-plan of `2026-10-29-1508-plan.md`. Status: **approved 2026-11-16; "me" items done** (config, `buildModelData_DA.R`, Rmd setup + data chunk, `.gitignore`, `outputs/gamlss/{figs,cache}`, `outputs/holdout/`). Remaining rows are yours.
 
 Scope: the **GAMLSS Rmd (`DAfires_sevModelsGAMLSS_ngbAvg.Rmd`) only**. It is the reference for `cacheId`s and column names. The Boost Rmd stays as is until it is re-activated (section 6).
 
@@ -43,7 +43,7 @@ Not in the config:
 
 The explicit `predSets` replace the regex `_[[:digit:]]{2,4}m$`, which matches both sets (caveat C1).
 
-## 3. Shared data-assembly script: `analyses/R_tools/buildModelData.R` (tracked)
+## 3. Shared data-assembly script: `analyses/R_tools/buildModelData_DA.R` (tracked)
 
 This replaces the `dataprep`, `addNgbNoBurns` and `addNgbAvgProperties` chunks of the GAMLSS Rmd (l.102–250) with a single `source()` chunk (`cache = FALSE`).
 
@@ -62,7 +62,7 @@ This replaces the `dataprep`, `addNgbNoBurns` and `addNgbAvgProperties` chunks o
 | Where | Change | Owner |
 |---|---|---|
 | setup (after `source()` block, ~l.95) | source `modelConfig.R`; one `figDir` (`analyses/Figs`); add `outDir`, `runFigDir`, `fitCachePath` | me |
-| l.102–250 | replace with `source("analyses/R_tools/buildModelData.R")` (section 3) | me |
+| l.102–250 | replace with `source("analyses/R_tools/buildModelData_DA.R")` (section 3) | me |
 | subsampling chunks + `set.seed(123)` | remove; holdout exclusion + one shared `na.omit()` over all candidates | you |
 | regex column selection (scope building) | → `modelCfg$predSets` | you |
 | `nonspatialpreds` base selection | `k = log(n)`, on the shared row set | you |
@@ -85,7 +85,7 @@ Other files:
 
 ## 6. Deferred: Boost Rmd re-activation (to-do, not current work)
 
-- Source the config and `buildModelData.R` in place of its `dataprep`/`addNgbNoBurns` chunks (l.95–144). This drops its own `ngbNoBurns` ID `9a366f60217632b1`.
+- Source the config and `buildModelData_DA.R` in place of its `dataprep`/`addNgbNoBurns` chunks (l.95–144). This drops its own `ngbNoBurns` ID `9a366f60217632b1`.
 - Rename `buffer_*` → `ngbPropBurns_*` (l.524–532, 1003–1009). Use `modelCfg$predSets` instead of the `"buffer"` regex (l.320–340).
 - Switch `reproducible.cachePath` from the old `analyses/cache` (now `analyses/archived/cache`) to the current data cache. Add `outDir`/`runFigDir`/`fitCachePath`, and split `figDir`/`figDir2`.
 - `runXGBOOST` (`Useful_functions.R`):
@@ -106,5 +106,5 @@ Resolved 2026-11-16:
 
 ## Decisions (2026-11-16)
 
-1. Approved: assistant writes the config and `buildModelData.R` and does the "me" rows.
+1. Approved: assistant writes the config and `buildModelData_DA.R` and does the "me" rows.
 2. Approved: separate fit cache per framework under `outputs/<model>/cache`.

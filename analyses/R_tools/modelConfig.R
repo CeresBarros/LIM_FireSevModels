@@ -2,7 +2,7 @@
 #'
 #' Settings that must be identical across the GAMLSS and XGBoost workflows.
 #' Sourced by the analysis Rmds after the helper scripts and before
-#' `analyses/R_tools/buildModelData.R`. Settings only, no functions; paths and
+#' `analyses/R_tools/buildModelData_DA.R`. Settings only, no functions; paths and
 #' data `cacheId`s are set in each Rmd.
 #'
 #' Elements of `modelCfg`:

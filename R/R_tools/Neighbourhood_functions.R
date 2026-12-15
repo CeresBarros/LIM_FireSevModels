@@ -180,7 +180,10 @@ calculateNgbBurnsWrapper <- function(dists, sevPoints, sevColID, fireColID,
   ## do one fire at a time
   ## make raster of severity and raster of pixel IDs
   i <- which(sevPoints[[fireColID]] == fireID)
-  fireRas <- raster(as_Spatial(sevPoints[i,]), resolution = resolution, crs = crs(sevPoints))
+
+  ## pad extent to avoid losing pixels in the margins
+  e <- extent(as_Spatial(sevPoints[i,])) + resolution   ## extent + x expands by x/2 per side
+  fireRas <- raster(e, resolution = resolution, crs = crs(sevPoints))
   fireRas[] <- NA
   fireRas <- rasterize(as_Spatial(sevPoints[i,]), fireRas, field = "sev")
   fireRasIDs <- rasterize(as_Spatial(sevPoints[i,]), fireRas, field = "pixID")

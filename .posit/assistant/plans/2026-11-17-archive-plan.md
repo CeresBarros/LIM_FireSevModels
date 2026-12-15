@@ -2,6 +2,8 @@
 
 Status: **moves done 2026-11-17** except row 26b (rename of `cacheNEW`, on hold while the user's jobs cache to it) and row 27 (depends on 26b). `movedCache()` on `archived/cache` run by the user. `git mv` staging was reverted; the moves are unstaged, awaiting the user's commit approval. Rows numbered for review.
 
+**2026-12-11 re-archive** (after the folder was deleted and restored from an older copy): rows 1–9, 12–13, 15–16, 19–20 and 26 redone with `mv -n`; scripts already pointed at `archived/` (tracked). Change to rows 26b–27: `cacheNEW/` was **archived** to `archived/cacheNEW/` instead of renamed; the user rebuilds a fresh `analyses/cache`. Duplicate untracked `GPBoost/gp_model_de7d….json` removed after `cmp` showed it identical to the tracked archived copy.
+
 Layout: `analyses/archived/` mirrors `analyses/` (outputs and scripts in `archived/`, figures in `archived/Figs/`, old cache in `archived/cache/`).
 
 Cache rule (user, 2026-11-17): active scripts use the new `analyses/cache` (ex-`cacheNEW`) and are re-run against it; archived scripts point to `analyses/archived/cache`.

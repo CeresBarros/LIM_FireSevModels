@@ -54,7 +54,7 @@ Require::Require(
     "sf",
     "dplyr",
     "xlsx",
-    "foreign",
+    "foreign",   ## needed a separate install.packages call
     "fasterize",
     "prioritizr",
     "gamlss.inf",

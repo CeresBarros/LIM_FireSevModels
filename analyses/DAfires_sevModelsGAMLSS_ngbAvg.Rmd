@@ -47,7 +47,7 @@ dyn.load(jvm[1])
 rm(jvm)
 
 Require::Require(
-  c(
+  c("achubaty/amc",
     "crayon",
     "data.table",
     "reshape2",
@@ -58,12 +58,12 @@ Require::Require(
     "fasterize",
     "prioritizr",
     "gamlss.inf",
-    "gamlss.spatial", ## "CeresBarros/gamlss.spatial (==3.0-3.9000)"
+    "CeresBarros/gamlss.spatial", ## "CeresBarros/gamlss.spatial (==3.0-3.9000)"
     "gamlss",
     "ggplot2",
     "ggpubr",
     "ggrepel",
-    "LandR.CS",
+    "ianmseddy/LandR.CS",
     "caret",
     "purrr",
     "reproducible",   ## "PredictiveEcology/reproducible@AI (==2.1.2.9001)",

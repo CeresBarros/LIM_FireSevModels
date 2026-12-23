@@ -413,7 +413,7 @@ nonCollinearVars <- list(
   meta = list(
     created = Sys.time(),
     source = "analyses/DAfires_collinearityCheck.Rmd",
-    dataCacheId = "185c1b8db3c9788d",
+    dataCacheId = "cc55d7d2a817284e",
     rule = "hand-removed structural redundancies; then |Spearman rho| >= 0.7 via caret::findCorrelation(exact = TRUE); then iterative removal of the highest VIF until all VIF < 5",
     sample = "topography/vegetation: 2e5 random pixels (seed 5813); climate: one row per fire",
     nFires = nrow(weatherDT)

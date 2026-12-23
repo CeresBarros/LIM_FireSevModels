@@ -121,7 +121,7 @@ ngbAvgs <- Cache(calculateNgbAvgsWrapper,
                  # parallel = TRUE,
                  cores = 5,
                  useCache = doCache,
-                #  cacheId = "",  ## needs to be overwritten re-cached
+                 cacheId = "73066e5a05faaa42",
                  userTags = "ngbAvg",
                  omitArgs = c("useCache", "userTags", "cores", "parallel"))
 

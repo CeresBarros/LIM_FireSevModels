@@ -67,7 +67,7 @@ returned by `dataPrepWrapper()`
 It describes each column, where it comes from, and how it was derived.
 
 The data object documented here is the cached build
-`` `r dataCacheId` `` in [`analyses/cacheNEW`](../analyses/cacheNEW). It has
+`` `r dataCacheId` `` in [`analyses/cache`](../analyses/cache). It has
 `r format(nrow(summaryABSK_AllData), big.mark = ",")` rows (one per 30 m pixel),
 `r ncol(summaryABSK_AllData)` columns, and
 `r uniqueN(summaryABSK_AllData$FIRE_NAME)` fires
